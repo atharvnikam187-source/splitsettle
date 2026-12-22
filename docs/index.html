@@ -159,7 +159,19 @@ aside{display:none;background:var(--panel);border-right:1px solid var(--line);pa
 .tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 0;border-top:1px solid var(--line)}
 .tr .who{flex:1 1 200px;display:flex;align-items:center;gap:8px}
 .tr .who .av{width:28px;height:28px;font-size:12px;margin:0;border:0}
-.tr .amt{font-weight:800;font-size:19px}
+.tr .amt{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;transition:color .2s}
+.slide{position:relative;flex:1 1 100%;height:52px;border-radius:999px;background:var(--soft);overflow:hidden;user-select:none;-webkit-user-select:none}
+.slide .fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--x,0px) + 52px);background:var(--brand);opacity:.16;border-radius:999px;transition:opacity .2s}
+.slide.ready .fill{opacity:.32}
+.slide .slabel{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--brandink);transition:opacity .2s;pointer-events:none}
+.slide.dragging .slabel{opacity:.35}
+.slide .knob{position:absolute;left:4px;top:4px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--brand);border-color:var(--brand);color:#fff;touch-action:none;cursor:grab;transform:translateX(var(--x,0px));box-shadow:0 2px 8px rgba(15,118,110,.35)}
+.slide:not(.dragging) .knob,.slide:not(.dragging) .fill{transition:transform .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.slide.dragging .knob{cursor:grabbing}
+.tr.paid .amt{color:var(--get)}
+.tr.paid .slide{background:var(--brand)}
+.tr.paid .slide .fill{opacity:0}
+.tr.paid .slide .slabel{color:#fff;opacity:1}
 .tbl{width:100%;border-collapse:collapse}
 .tbl th{text-align:left;font-size:13px;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line)}
 .tbl td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -516,16 +528,16 @@ const viewSettle = (g, plan) => {
       <button type="button" class="ghost replay" data-act="replay">${I('<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>')}Watch it untangle</button></div>
       <svg id="graph" role="img" aria-label="${tangled ? 'Every pairwise debt' : 'Simplified payments'}"></svg>
       <p class="note-c">${tangled ? `The tangle: ${u} debts between pairs, before simplification.` : `The plan: ${k} payments, and every balance reaches zero.`}</p></div>
-    <div class="card"><h2>Payments</h2><p class="sub">Tap "Mark paid" once the money has been sent.</p><div style="margin-top:10px">
+    <div class="card"><h2>Payments</h2><p class="sub">Slide a payment across once the money has been sent.</p><div style="margin-top:10px">
       ${plan.map((t, i) => { const f = g.members.find(m => m.id === t.from), to = g.members.find(m => m.id === t.to);
-        return `<div class="tr"><span class="who">${av(f)}<b>${esc(f.name)}</b> pays ${av(to)}<b>${esc(to.name)}</b></span><span class="amt">${fmt(t.amount)}</span><button type="button" data-paid="${i}">${I(ICON.check)}Mark paid</button></div>`; }).join('')}
+        return `<div class="tr"><span class="who">${av(f)}<b>${esc(f.name)}</b> pays ${av(to)}<b>${esc(to.name)}</b></span><span class="amt">${fmt(t.amount)}</span><div class="slide"><span class="fill"></span><span class="slabel">Slide to mark paid</span><button type="button" class="knob" data-paid="${i}" aria-label="Mark paid: ${esc(f.name)} paid ${esc(to.name)} ${fmt(t.amount)}">${I('<path d="M5 12h14M13 6l6 6-6 6"/>')}</button></div></div>`; }).join('')}
     </div></div>
   </div>
   <div class="card" style="margin-top:16px"><h2>How the plan is made</h2><div class="how">
     <div><b>Whole paise only</b><p>Amounts are stored as integer paise, so rounding never creeps into a balance.</p></div>
     <div><b>No paisa lost</b><p>₹100 split 3 ways is 33.34 + 33.33 + 33.33; leftover paise go to the first members.</p></div>
     <div><b>Greedy matching</b><p>Whoever is owed most is paid by whoever owes most, repeatedly: at most n − 1 payments.</p></div>
-    <div><b>Payments are expenses</b><p>"Mark paid" is recorded like an expense, so balances update with no special case.</p></div>
+    <div><b>Payments are expenses</b><p>A payment is recorded like an expense, so balances update with no special case.</p></div>
   </div></div>`;
 };
 
@@ -544,11 +556,11 @@ const viewMembers = (g, net) => {
 const drawGraph = (g, net, plan, tangled, still) => {
   const svg = $('graph');
   if (!svg) return;
-  const w = svg.clientWidth || 600, h = Math.round(Math.max(320, Math.min(440, w * 0.78)));
+  const w = svg.clientWidth || 600, small = window.innerWidth < 600, h = Math.round(small ? Math.max(300, w * 0.95) : Math.max(320, Math.min(440, w * 0.78)));
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.style.height = h + 'px';
   const ms = g.members, n = ms.length, r = n > 8 ? 17 : 22;
-  const cx = w / 2, cy = h / 2, R = Math.max(60, Math.min(w / 2 - 78, h / 2 - 56));
+  const cx = w / 2, cy = h / 2, R = Math.max(60, Math.min(w / 2 - (small ? 58 : 78), h / 2 - (small ? 46 : 56)));
   const pos = {};
   ms.forEach((m, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; pos[m.id] = { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), a }; });
   const col = tangled ? 'var(--owe)' : 'var(--brandink)';
@@ -562,17 +574,18 @@ const drawGraph = (g, net, plan, tangled, still) => {
     const mx = (x1 + x2) / 2 - uy * bend, my = (y1 + y2) / 2 + ux * bend;
     const anim = still ? '' : ` class="dr" style="animation-delay:${i * (tangled ? 50 : 140)}ms"`;
     s += `<path d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}" pathLength="1" fill="none" stroke="${col}" stroke-width="${tangled ? 1.8 : 3}" stroke-opacity="${tangled ? .8 : 1}" marker-end="url(#ah)"${anim}/>`;
-    if (!tangled) {
-      const lx = 0.25 * x1 + 0.5 * mx + 0.25 * x2, ly = 0.25 * y1 + 0.5 * my + 0.25 * y2;
+    if (!tangled && !small) {
+      const lx = 0.25 * x1 + 0.5 * mx + 0.25 * x2 - uy * 14, ly = 0.25 * y1 + 0.5 * my + 0.25 * y2 + ux * 14;
       s += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--brandink)" stroke="var(--panel)" stroke-width="5" paint-order="stroke"${still ? '' : ` class="fi" style="animation-delay:${i * 140 + 300}ms"`}>${fmt0(t.amount)}</text>`;
     }
   });
   ms.forEach(m => {
     const p = pos[m.id], v = net[m.id];
     const ring = v > 0 ? 'var(--get)' : v < 0 ? 'var(--owe)' : 'var(--line)';
-    const lx = p.x + Math.cos(p.a) * (r + 14), ly = p.y + Math.sin(p.a) * (r + 14);
-    const anchor = Math.abs(Math.cos(p.a)) < 0.3 ? 'middle' : Math.cos(p.a) > 0 ? 'start' : 'end';
-    const dy = Math.sin(p.a) > 0.3 ? 14 : Math.sin(p.a) < -0.3 ? -4 : 5;
+    const up = Math.sin(p.a) < -0.3;
+    const lx = small ? p.x : p.x + Math.cos(p.a) * (r + 14), ly = small ? p.y + (up ? -(r + 6) : r + 6) : p.y + Math.sin(p.a) * (r + 14);
+    const anchor = small || Math.abs(Math.cos(p.a)) < 0.3 ? 'middle' : Math.cos(p.a) > 0 ? 'start' : 'end';
+    const dy = small ? (up ? -4 : 14) : Math.sin(p.a) > 0.3 ? 14 : up ? -4 : 5;
     s += `<circle cx="${p.x}" cy="${p.y}" r="${r + 3}" fill="${ring}"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${avc(m.id)}"/>`;
     s += `<text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${esc(m.name.charAt(0).toUpperCase())}</text>`;
     s += `<text x="${lx}" y="${ly + dy}" text-anchor="${anchor}" font-size="14" font-weight="700" fill="var(--ink)">${esc(m.name)}</text>`;
@@ -708,6 +721,64 @@ const saveGroup = () => {
   }, `Created ${name}`);
 };
 
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (err) {} };
+let drag = null, skipClick = false, paying = false;
+
+const recordPayment = (g, t2) => {
+  change(() => g.expenses.push({ id: g.nextE++, kind: 'PAYMENT', desc: 'Payment', cat: 'pay', date: today(), amount: t2.amount, paidBy: t2.from, mode: 'equal', shares: { [t2.to]: t2.amount } }),
+    `${nameOf(g, t2.from)} paid ${nameOf(g, t2.to)} ${fmt(t2.amount)}`);
+  if (!settle(netOf(G())).length) { toast(`All square! Everyone in ${g.name} is settled up`, true); celebrate(); }
+};
+
+// The amount rolls down to zero before the payment is recorded.
+const finishPay = (i, row) => {
+  if (paying) return;
+  const g = G(), t2 = settle(netOf(g))[i];
+  if (!t2) return;
+  buzz([10, 40, 24]);
+  if (!row || reduced()) { recordPayment(g, t2); return; }
+  paying = true;
+  row.classList.add('paid');
+  const sl = row.querySelector('.slide'), k = row.querySelector('.knob'), a = row.querySelector('.amt');
+  if (sl && k) { sl.style.setProperty('--x', (sl.clientWidth - k.offsetWidth - 8) + 'px'); sl.querySelector('.slabel').textContent = 'Paid'; }
+  const start = performance.now(), D = 650;
+  const step = now => {
+    const p = Math.min(1, (now - start) / D), eased = 1 - (1 - p) ** 3;
+    a.textContent = fmt(Math.round(t2.amount * (1 - eased)));
+    if (p < 1) requestAnimationFrame(step);
+    else setTimeout(() => { paying = false; recordPayment(g, t2); }, 260);
+  };
+  requestAnimationFrame(step);
+};
+
+const setX = (dr, x) => dr.sl.style.setProperty('--x', x + 'px');
+document.addEventListener('pointerdown', e => {
+  const k = e.target.closest('.knob');
+  if (!k || paying) return;
+  const sl = k.parentElement;
+  drag = { k, sl, x0: e.clientX, max: sl.clientWidth - k.offsetWidth - 8, dx: 0, ready: false };
+  try { k.setPointerCapture(e.pointerId); } catch (err) {}
+  sl.classList.add('dragging');
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  drag.dx = Math.max(0, Math.min(drag.max, e.clientX - drag.x0));
+  setX(drag, drag.dx);
+  const ready = drag.dx > drag.max * 0.7;
+  if (ready !== drag.ready) { drag.ready = ready; drag.sl.classList.toggle('ready', ready); if (ready) buzz(12); }
+});
+const endDrag = commit => {
+  if (!drag) return;
+  const dr = drag; drag = null;
+  dr.sl.classList.remove('dragging', 'ready');
+  if (dr.dx > 4) skipClick = true;
+  if (commit && dr.dx > dr.max * 0.7) { setX(dr, dr.max); finishPay(+dr.k.dataset.paid, dr.k.closest('.tr')); }
+  else setX(dr, 0);
+};
+document.addEventListener('pointerup', () => endDrag(true));
+document.addEventListener('pointercancel', () => endDrag(false));
+
 const celebrate = () => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const box = document.createElement('div');
@@ -728,11 +799,10 @@ document.addEventListener('click', e => {
   if (d.open) { openExpense(+d.open); return; }
   if (d.web) { clearTimeout(replayTimer); ui.web = d.web; render(); return; }
   if (d.paid !== undefined) {
-    const net = netOf(g), t2 = settle(net)[+d.paid];
-    if (!t2) return;
-    change(() => g.expenses.push({ id: g.nextE++, kind: 'PAYMENT', desc: 'Payment', cat: 'pay', date: today(), amount: t2.amount, paidBy: t2.from, mode: 'equal', shares: { [t2.to]: t2.amount } }),
-      `${nameOf(g, t2.from)} paid ${nameOf(g, t2.to)} ${fmt(t2.amount)}`);
-    if (!settle(netOf(G())).length) { toast(`All square! Everyone in ${g.name} is settled up`, true); celebrate(); }
+    if (skipClick) { skipClick = false; return; }
+    if (e.detail === 0) { finishPay(+d.paid, t.closest('.tr')); return; }
+    if (!reduced()) t.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(18px)' }, { transform: 'translateX(0)' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    toast('Slide the arrow across to mark it paid');
     return;
   }
   if (d.rm) {

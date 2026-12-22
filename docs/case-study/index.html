@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SplitSettle case study</title>
+<meta name="claude:search" content="A design case study for SplitSettle, a concept app for splitting group trip expenses and settling debts in the fewest payments. It walks through the settle-up moment, illustrated group covers, interaction details, mobile and dark mode screens, the colour and type system, and how the app was built with AI. Clean editorial portfolio layout with large app screenshots and a teal accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#0b1311);--paper:light-dark(#ffffff,#131d1b);--ink:light-dark(#0f1a18,#e8f0ee);--muted:light-dark(#56645f,#97a9a4);--line:light-dark(#dfe6e4,#24322f);--teal:#0f766e;--tealink:light-dark(#0f766e,#5fd0c4);--deep:#0b3b37}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0;letter-spacing:-.01em}
+p{margin:0}
+a{color:var(--tealink)}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:max(20px,4vw)}
+.band{padding-block:clamp(48px,8vw,104px)}
+.shot{border-radius:16px;border:1px solid var(--line);background:var(--paper);box-shadow:0 20px 50px -24px rgba(11,59,55,.35)}
+.cap{font-size:14px;color:var(--muted);margin-top:12px}
+h2{font-size:clamp(28px,3.6vw,42px);max-width:22ch}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--muted);max-width:62ch;margin-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--deep);color:#eaf6f4;padding-top:clamp(36px,5vw,64px)}
+.hero nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700}
+.hero nav span{opacity:.8;font-weight:600}
+.hero h1{font-size:clamp(36px,5.6vw,64px);max-width:17ch;margin-top:clamp(36px,6vw,72px)}
+.hero .lead{color:#b9d9d4;max-width:60ch}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px 32px;margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,.18);max-width:860px}
+.meta b{display:block;font-size:13px;color:#8fc7bf;font-weight:700}
+.meta span{font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.cta a{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;text-decoration:none}
+.cta .a1{background:#d9f99d;color:#0b3b37}
+.cta .a2{color:#eaf6f4;border:1px solid rgba(255,255,255,.35)}
+.cta a:focus-visible{outline:3px solid #d9f99d;outline-offset:3px}
+.herofig{margin-top:clamp(36px,5vw,56px);margin-bottom:-120px;position:relative}
+.herofig img{border-radius:18px 18px 0 0;box-shadow:0 30px 70px -20px rgba(0,0,0,.55)}
+.after-hero{padding-top:160px}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <nav><span>Atharv Nikam</span><span>Design case study · December 2026</span></nav>
+    <h1>SplitSettle: settling a trip in 4 payments, not&nbsp;10</h1>
+    <p class="lead">A concept app for splitting group expenses. Adding a bill is easy; the awkward part is the end of the trip, when everyone asks who pays whom. I designed SplitSettle to make that moment feel calm and obvious, then built it as a working app.</p>
+    <div class="meta">
+      <div><b>My role</b><span>Product design and front-end build</span></div>
+      <div><b>Built with</b><span>Claude, HTML, CSS, JavaScript</span></div>
+      <div><b>Also in the repo</b><span>Spring Boot API and Flutter app</span></div>
+    </div>
+    <div class="cta">
+      <a class="a1" href="https://atharvnikam187-source.github.io/splitsettle/">Open the live app</a>
+      <a class="a2" href="https://github.com/atharvnikam187-source/splitsettle">See the code</a>
+    </div>
+    <figure class="herofig" style="margin-inline:0"><img src="screenshots/hero.webp" width="2560" height="1600" alt="SplitSettle on desktop: Goa trip group with an illustrated beach cover, totals, and expenses grouped by day"></figure>
+  </div>
+</header>
+
+<style>
+.pair{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);margin-top:40px}
+@media(min-width:760px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pair figure{margin:0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.t-bad{background:light-dark(#fde5df,#3a1d17);color:light-dark(#b23a22,#ff8f73)}
+.t-good{background:light-dark(#dff3f0,#16302c);color:var(--tealink)}
+.timing{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:28px}
+.timing div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.timing b{display:block;font-size:22px}
+.timing span{font-size:14px;color:var(--muted)}
+</style>
+<section class="band after-hero">
+  <div class="wrap">
+    <h2>The settle-up screen shows the mess, then the fix</h2>
+    <p class="lead">After a Goa trip, five friends owe each other along 10 different lines. A greedy algorithm cuts that to 4 payments. "4 instead of 10" is just a number until you see it, so the screen shows both: every pairwise debt in coral, then the simplified plan in teal. "Watch it untangle" replays the change so you can follow who pays whom.</p>
+    <div class="pair">
+      <figure><span class="tag t-bad">Every pair · 10 debts</span><img class="shot" src="screenshots/tangle.webp" width="1000" height="1200" alt="A tangle of ten coral arrows between five people" loading="lazy"></figure>
+      <figure><span class="tag t-good">Simplified · 4 payments</span><img class="shot" src="screenshots/simplified.webp" width="1000" height="1200" alt="Four teal arrows, each labelled with an amount, all pointing to Asha" loading="lazy"></figure>
+    </div>
+    <div class="timing">
+      <div><b>0.7 s</b><span>each arrow draws in, ease-out</span></div>
+      <div><b>140 ms</b><span>between payments, so the eye can follow</span></div>
+      <div><b>50 ms</b><span>between tangle lines: it should feel busy</span></div>
+      <div><b>1.7 s</b><span>tangle shown before it resolves</span></div>
+    </div>
+  </div>
+</section>
+
+
+<style>
+.dirs{display:grid;gap:24px;margin-top:40px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.dirs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dirs figure{margin:0;display:flex;flex-direction:column;gap:14px}
+.dirs img{border-radius:24px;border:6px solid light-dark(#0f1a18,#2a3a37)}
+.dirs h3{font-size:19px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dirs p{color:var(--muted);font-size:16px}
+.verdict{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+.v-no{background:light-dark(#eef1f0,#1c2826);color:var(--muted)}
+.v-yes{background:var(--teal);color:#fff}
+.dirs .keep img{border-color:var(--teal)}
+</style>
+<section class="band" style="background:var(--paper)">
+  <div class="wrap">
+    <h2>Three directions for one screen</h2>
+    <p class="lead">Before settling on the graph, I tried the settle-up screen three ways with the same Goa trip data. Each one answered a different question, and the final design keeps the best part of two of them.</p>
+    <div class="dirs">
+      <figure><img src="screenshots/dir-list.webp" width="780" height="1688" alt="Direction A: a plain list of four payments with Mark paid buttons" loading="lazy">
+        <h3>A · Plain list <span class="verdict v-no">Dropped</span></h3>
+        <p>Clear and fast to scan, but the payoff is invisible. Nothing tells you that 10 debts became 4, so it feels like any other list.</p></figure>
+      <figure><img src="screenshots/dir-cards.webp" width="780" height="1688" alt="Direction B: one payment per card in a stack, with a slide to mark paid control" loading="lazy">
+        <h3>B · One at a time <span class="verdict v-no">Dropped, but I kept the slider</span></h3>
+        <p>Great for actually paying on a phone: one big amount, one action. But you lose the picture of the whole group, and four cards is a lot of swiping.</p></figure>
+      <figure class="keep"><img src="screenshots/dir-graph.webp" width="780" height="1688" alt="Direction C: the network graph of who pays whom, with the payment list below" loading="lazy">
+        <h3>C · The network <span class="verdict v-yes">Kept</span></h3>
+        <p>Shows the why and the what together. On phones the graph drops its amount labels, which collided with the arrows, and the list below carries them instead. The slider from B lives in that list.</p></figure>
+    </div>
+  </div>
+</section>
+
+<style>
+.payflow{display:grid;gap:28px;margin-top:40px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:860px){.payflow{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}}
+.frames{display:grid;gap:14px}
+.frames figure{margin:0;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:center}
+.frames b{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:14px}
+.frames img{border-radius:14px;border:1px solid var(--line);background:#fff}
+.notes{display:grid;gap:12px}
+.notes div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.notes strong{display:block;font-size:20px}
+.notes span{color:var(--muted);font-size:15px}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>Paying should feel like something happened</h2>
+    <p class="lead">A "Mark paid" button felt too light for money changing hands, and too easy to tap by accident. Now you slide the payment across: past 70% it locks with a small buzz, then the amount counts down to zero before the row leaves.</p>
+    <div class="payflow">
+      <div class="frames">
+        <figure><b>1</b><img src="screenshots/slide-1.webp" width="648" height="230" alt="Payment row at rest: Meera pays Asha 5,853 rupees, slider on the left" loading="lazy"></figure>
+        <figure><b>2</b><img src="screenshots/slide-2.webp" width="648" height="230" alt="Slider dragged most of the way across, track filling with teal" loading="lazy"></figure>
+        <figure><b>3</b><img src="screenshots/slide-3.webp" width="648" height="230" alt="Slider complete, track reads Paid, amount counting down in green" loading="lazy"></figure>
+      </div>
+      <div class="notes">
+        <div><strong>70%</strong><span>of the track locks the payment; let go earlier and it springs back</span></div>
+        <div><strong>0.65 s</strong><span>for the amount to roll down to ₹0, ease-out, in tabular digits so it doesn't jitter</span></div>
+        <div><strong>2 buzzes</strong><span>a light tick at the lock point, a double tap when it's paid (on phones that support it)</span></div>
+        <div><strong>Tap or keyboard</strong><span>a plain tap nudges the arrow to teach the gesture; Enter on the keyboard pays straight away</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.covers{display:grid;gap:16px;margin-top:40px}
+.covers img{border-radius:20px}
+.covers p{font-size:14px;color:var(--muted);margin-top:8px}
+</style>
+<section class="band" style="background:var(--paper)">
+  <div class="wrap">
+    <h2>Every group gets a face</h2>
+    <p class="lead">A trip, a flat and office lunches are different worlds, so each group gets an illustrated cover chosen from its name. New groups pick one automatically: "Ladakh ride" gets mountains. The name sits on a solid band of colour that fades into the drawing, so it stays readable on any scene.</p>
+    <div class="covers">
+      <figure style="margin:0"><img src="screenshots/cover-beach.webp" width="1864" height="480" alt="Goa trip cover with sun, sea and a palm tree on teal" loading="lazy"><p>Goa trip: sun, sea, palm</p></figure>
+      <figure style="margin:0"><img src="screenshots/cover-city.webp" width="1864" height="480" alt="Flat 302 cover with a night skyline and lit windows on blue" loading="lazy"><p>Flat 302: night skyline with lit windows</p></figure>
+      <figure style="margin:0"><img src="screenshots/cover-food.webp" width="1864" height="480" alt="Office lunches cover with a bowl, pizza slice and coffee on magenta" loading="lazy"><p>Office lunches: the table</p></figure>
+    </div>
+  </div>
+</section>
+
+<style>
+.details{display:grid;gap:20px;margin-top:40px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.details{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.dcard{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.4vw,28px);display:flex;flex-direction:column;gap:16px}
+.dcard h3{font-size:20px}
+.dcard p{color:var(--muted)}
+.dcard img{border-radius:12px;border:1px solid var(--line)}
+.stack2{display:grid;gap:20px}
+.small{display:grid;gap:20px;margin-top:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.small .dcard{gap:8px}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>Details people feel but never name</h2>
+    <div class="details">
+      <div class="dcard">
+        <h3>Exact splits check themselves</h3>
+        <p>As you type amounts, a line under the list reads "₹100.00 too much" in coral or "Adds up exactly" in green. You see the problem while typing, before you ever press Save.</p>
+        <img src="screenshots/sheet.webp" width="1120" height="2008" alt="Add expense sheet with exact amounts; a red line says 100 rupees too much" loading="lazy">
+      </div>
+      <div class="stack2">
+        <div class="dcard">
+          <h3>Balances read like a seesaw</h3>
+          <p>Owes on the left in coral, gets back on the right in teal, with bar length as the amount. The person owed the most stands out before you read a number.</p>
+          <img src="screenshots/balances.webp" width="1864" height="716" alt="Diverging bar chart of five members' balances" loading="lazy">
+        </div>
+        <div class="dcard">
+          <h3>Done is a state too</h3>
+          <p>When the last payment is marked paid, confetti falls and the screen says "All square". The confetti switches off for anyone who turns on reduced motion.</p>
+          <img src="screenshots/all-square.webp" width="2560" height="1600" alt="Office lunches group settled, with confetti and an All square message" loading="lazy">
+        </div>
+      </div>
+    </div>
+    <div class="small">
+      <div class="dcard"><h3>Undo, not "Are you sure?"</h3><p>Deleting, paying or removing someone happens at once, with a toast that offers Undo for 5 seconds. Ctrl+Z works too.</p></div>
+      <div class="dcard"><h3>Money that never rounds</h3><p>Every amount is stored in whole paise and shown in Indian grouping: ₹1,25,050.00. ₹100 split three ways is 33.34 + 33.33 + 33.33.</p></div>
+      <div class="dcard"><h3>Thumb-first on phones</h3><p>Bottom tabs, a floating add button in thumb reach, and the form opens as a bottom sheet instead of a centred dialog.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.phones{display:grid;gap:20px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:40px;align-items:start}
+.phones figure{margin:0}
+.phones img{border-radius:26px;border:6px solid light-dark(#0f1a18,#2a3a37)}
+@media(max-width:560px){.phones{grid-template-columns:repeat(3,minmax(140px,1fr));overflow-x:auto;padding-bottom:8px}}
+</style>
+<section class="band" style="background:var(--paper)">
+  <div class="wrap">
+    <h2>Same idea in your hand, day and night</h2>
+    <p class="lead">On a phone the sidebar becomes a group picker at the top, the tabs move to the bottom, and dark mode is the same layout at night rather than an inverted copy.</p>
+    <div class="phones">
+      <figure><img src="screenshots/mobile.webp" width="780" height="1688" alt="Phone view of the Goa trip expenses" loading="lazy"><p class="cap">Expenses</p></figure>
+      <figure><img src="screenshots/mobile-settle.webp" width="780" height="1688" alt="Phone view of the settle-up plan" loading="lazy"><p class="cap">Settle up</p></figure>
+      <figure><img src="screenshots/mobile-dark.webp" width="780" height="1688" alt="Phone view in dark mode" loading="lazy"><p class="cap">Dark mode</p></figure>
+    </div>
+  </div>
+</section>
+
+<style>
+.sys{display:grid;gap:28px;margin-top:40px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.sys{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.sw div{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.sw i{display:block;height:84px}
+.sw p{padding:10px 12px;font-size:14px}
+.sw b{display:block;font-size:15px}
+.type{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.type .aa{font-size:64px;font-weight:800;line-height:1}
+.type ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;color:var(--muted);font-size:15px}
+.type li b{color:var(--ink)}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>A small system, used everywhere</h2>
+    <p class="lead">Colour carries meaning, never decoration: teal is the brand and every action, green means money coming back, coral means money owed.</p>
+    <div class="sys">
+      <div class="sw">
+        <div><i style="background:#0f766e"></i><p><b>Teal #0F766E</b>Brand and actions</p></div>
+        <div><i style="background:#0b8a63"></i><p><b>Green #0B8A63</b>Gets back</p></div>
+        <div><i style="background:#d4452a"></i><p><b>Coral #D4452A</b>Owes</p></div>
+        <div><i style="background:#0f1a18"></i><p><b>Ink #0F1A18</b>Text</p></div>
+        <div><i style="background:#f3f6f5"></i><p><b>Mist #F3F6F5</b>Background</p></div>
+        <div><i style="background:#ffd66b"></i><p><b>Sun #FFD66B</b>Illustrations only</p></div>
+      </div>
+      <div class="type">
+        <div class="aa">Aa ₹</div>
+        <ul>
+          <li><b>Manrope 800</b> for titles and amounts</li>
+          <li><b>Manrope 600–700</b> for labels and buttons</li>
+          <li><b>Manrope 400–500</b> for body text</li>
+          <li><b>44 px</b> minimum tap target, <b>16 px</b> inputs</li>
+          <li><b>12 / 16 / 24 px</b> corners: controls, cards, covers</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.next{display:grid;gap:16px;margin-top:36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.next div{border-top:3px solid var(--teal);padding-top:14px}
+.next h3{font-size:18px;margin-bottom:6px}
+.next p{color:var(--muted);font-size:16px}
+</style>
+<section class="band" style="background:var(--paper)">
+  <div class="wrap">
+    <h2>What I'd explore next</h2>
+    <div class="next">
+      <div><h3>Pay from the plan</h3><p>A UPI button on each payment that opens the payer's app with the amount and payee already filled in.</p></div>
+      <div><h3>Split by item</h3><p>Snap the bill, tap each dish, and the app splits by what each person actually ordered.</p></div>
+      <div><h3>Swipe to delete</h3><p>Swipe an expense left to remove it, with the same Undo toast instead of a dialog.</p></div>
+      <div><h3>Living covers</h3><p>Rive animation on the covers: the sun sets over the Goa trip once everyone is settled.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.how{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.how{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.steps li{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:15px}
+footer{background:var(--deep);color:#eaf6f4}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;align-items:center}
+footer a{color:#d9f99d;font-weight:700}
+</style>
+<section class="band">
+  <div class="wrap how">
+    <div>
+      <h2>How I built it</h2>
+      <p class="lead">I built SplitSettle with Claude as my pair: I set the direction, judged every screen on desktop and phone, and pushed for the next round until it felt right. The repository also holds a Spring Boot API and a Flutter client that follow the same money rules.</p>
+    </div>
+    <ol class="steps">
+      <li><b>Round 1: prove the idea</b><span>A single page with one group, balances and the settle-up plan.</span></li>
+      <li><b>Round 2: make it a real app</b><span>Several groups, tabs, an add-expense sheet with exact splits, members, search and undo.</span></li>
+      <li><b>Round 3: give it character</b><span>Illustrated covers, the tangle-to-plan view and the "All square" moment.</span></li>
+      <li><b>Round 4: explore and refine</b><span>Three directions for settle up, slide to pay, and a cleaner graph on phones.</span></li>
+    </ol>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:40px">
+  <div class="wrap">
+    <span>Atharv Nikam · SplitSettle case study</span>
+    <span><a href="https://atharvnikam187-source.github.io/splitsettle/">Live app</a> &nbsp;·&nbsp; <a href="https://github.com/atharvnikam187-source/splitsettle">Code</a></span>
+  </div>
+</footer>
+</body>
+</html>
